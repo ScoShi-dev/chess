@@ -9,140 +9,323 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      position: fixed;
-      inset: 0;
-      overflow: hidden !important;
-      overscroll-behavior: none;
-      touch-action: none;
-      background: #f7f4ee;
-      color: #1c1917;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: transparent;
+      color: var(--foreground, #1c1917);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+      scrollbar-width: none;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      --sq: 42px;
-      --bd: calc(var(--sq) * 8 + 4px);
     }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
     .box {
-      width: var(--bd);
+      width: 260px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       touch-action: none;
     }
-    .turn-sign {
-      width: var(--bd);
-      height: 52px;
+    .hide { display: none !important; }
+
+    /* Single-Screen Sleek Onboarding */
+    .setup {
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 4px;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .setup-title {
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.02em;
+      color: var(--foreground, #1c1917);
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
       border-radius: 10px;
+      background: rgba(120, 113, 108, 0.14);
+    }
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground, #57534e);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+    }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn.on {
+      background: #ffffff;
+      color: #1c1917;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .seg-btn.on-dark {
+      background: #1c1917;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .name-slot {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      margin-top: -6px;
+      transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-top 0.24s ease;
+    }
+    .name-slot.open {
+      max-height: 52px;
+      opacity: 1;
+      margin-top: 0;
+    }
+    .name-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #d6d3d1;
+      background: #ffffff;
+      color: #1c1917;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .name-input:focus {
+      border-color: #15803d;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #15803d;
+      color: #ffffff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .start-btn:active { transform: scale(0.97); background: #166534; }
+
+    /* Game View */
+    .game {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .turn-sign {
+      width: 260px;
+      height: 40px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(19px, 5.4vw, 24px);
+      font-size: 15.5px;
       font-weight: 900;
       letter-spacing: 0.01em;
       text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 10px;
       background: #e7e5e4;
       color: #44403c;
+      transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
     }
     .turn-sign.go {
       background: #15803d;
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.28);
     }
     .turn-sign.chk {
       background: #dc2626;
       color: #ffffff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
     }
+
     .board {
-      width: var(--bd);
-      height: var(--bd);
+      width: 260px;
+      height: 260px;
       display: grid;
-      grid-template-columns: repeat(8, var(--sq));
-      grid-template-rows: repeat(8, var(--sq));
-      border: 2px solid #5c4033;
-      border-radius: 6px;
+      grid-template-columns: repeat(8, 32px);
+      grid-template-rows: repeat(8, 32px);
+      border: 2px solid #4a3328;
+      border-radius: 7px;
       overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
       touch-action: none;
     }
-    .sq { width: var(--sq); height: var(--sq); position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
-    .sq.l { background: #f0d9b5; }
+    .sq {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: background-color 0.15s ease;
+    }
+    .sq.l { background: #f2dec0; }
     .sq.d { background: #b58863; }
-    .sq.last { background: #e8d37c !important; }
-    .sq.sel { background: #7ac77f !important; }
-    .sq.chk { background: #e86b6b !important; }
-    .md { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(0,0,0,0.28); pointer-events: none; z-index: 5; }
-    .mr { position: absolute; width: 82%; height: 82%; border-radius: 50%; border: 3px solid rgba(220,38,38,0.75); pointer-events: none; z-index: 5; }
-    .pc { width: 90%; height: 90%; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-    .pc svg { width: 100%; height: 100%; }
+    .sq.last { background: #ebd578 !important; }
+    .sq.sel { background: #6ec477 !important; }
+    .sq.chk { background: radial-gradient(circle, #ef4444 35%, #b91c1c 100%) !important; }
+
+    @keyframes dotPop {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .md {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(28, 25, 23, 0.28);
+      pointer-events: none;
+      z-index: 5;
+      animation: dotPop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mr {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(220, 38, 38, 0.78);
+      pointer-events: none;
+      z-index: 5;
+      animation: dotPop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pc {
+      width: 29px;
+      height: 29px;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sq.sel .pc { transform: scale(1.1); }
+    .pc.gliding { z-index: 20; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .pc svg { width: 100%; height: 100%; filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.26)); }
+
     .side-bar {
-      width: var(--bd);
-      height: 40px;
+      width: 260px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       white-space: nowrap;
+      gap: 6px;
     }
     .side-lbl {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: clamp(18px, 5vw, 22px);
+      gap: 6px;
+      font-size: 14.5px;
       font-weight: 900;
-      color: #1c1917;
+      color: var(--foreground, #1c1917);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .chip {
-      width: 28px;
-      height: 28px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 14px;
       line-height: 1;
       border: 2px solid #57534e;
+      flex-shrink: 0;
     }
     .chip.w { background: #ffffff; color: #1c1917; }
     .chip.b { background: #1c1917; color: #ffffff; border-color: #1c1917; }
-    .btns { display: flex; gap: 14px; align-items: center; }
-    button { background: none; border: none; padding: 6px 0; font: inherit; font-size: 17px; font-weight: 800; color: #57534e; cursor: pointer; }
-    button.act { color: #15803d; }
-    button.hide { display: none; }
-</style>
+    .btns { display: flex; gap: 9px; align-items: center; flex-shrink: 0; }
+    .act-btn {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted-foreground, #78716c);
+      cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.1s ease, color 0.15s ease;
+    }
+    .act-btn:active { transform: scale(0.94); opacity: 0.7; }
+    .act-btn.act { color: #16a34a; }
+    .act-btn.warn { color: #dc2626; }
+  </style>
 </head>
 <body>
   <div class="box">
-    <div id="turnSign" class="turn-sign go" role="status" aria-live="polite">YOUR TURN • WHITE</div>
-    <div id="board" class="board" role="grid" aria-label="Chessboard"></div>
-    <div class="side-bar">
-      <div class="side-lbl">
-        <span id="sideChip" class="chip w">♔</span>
-        <span id="sideText">YOU ARE WHITE</span>
+    <!-- Single-Screen Onboarding -->
+    <div id="setupView" class="setup">
+      <div class="setup-title">Play Chess</div>
+
+      <div class="seg" role="group" aria-label="Opponent">
+        <button id="optPc" class="seg-btn on" type="button">🤖 vs PC</button>
+        <button id="optHuman" class="seg-btn" type="button">👥 vs Human</button>
       </div>
-      <div class="btns">
-        <button id="btnUndo" type="button">Undo</button>
-        <button id="btnNew" class="act hide" type="button">New</button>
-        <button id="btnShare" class="act" type="button">Share</button>
+
+      <div id="nameSlot" class="name-slot">
+        <input id="nameInput" class="name-input" type="text" maxlength="14" placeholder="Your name (e.g. Scott)" autocomplete="name" />
+      </div>
+
+      <div class="seg" role="group" aria-label="Your color">
+        <button id="optW" class="seg-btn on" type="button">♔ White</button>
+        <button id="optB" class="seg-btn" type="button">♚ Black</button>
+      </div>
+
+      <button id="btnStart" class="start-btn" type="button">Start Game</button>
+    </div>
+
+    <!-- Active Game View -->
+    <div id="gameView" class="game hide">
+      <div id="turnSign" class="turn-sign go" role="status" aria-live="polite">YOUR TURN • WHITE</div>
+      <div id="board" class="board" role="grid" aria-label="Chessboard"></div>
+      <div class="side-bar">
+        <div class="side-lbl">
+          <span id="sideChip" class="chip w">♔</span>
+          <span id="sideText">YOU ARE WHITE</span>
+        </div>
+        <div class="btns">
+          <button id="btnUndo" class="act-btn" type="button">Undo</button>
+          <button id="btnNew" class="act-btn" type="button">New</button>
+          <button id="btnShare" class="act-btn act" type="button">Share</button>
+        </div>
       </div>
     </div>
   </div>
   <script>
   (function() {
-    
-    function fitViewport() {
-      const vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || 360;
-      const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || 600;
-      const sq = Math.max(28, Math.min(56, Math.floor(Math.min(vw - 16, vh - 124) / 8)));
-      document.documentElement.style.setProperty('--sq', sq + 'px');
-    }
-    fitViewport();
-    window.addEventListener('resize', fitViewport);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewport);
-
     document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
 
     const P = {
@@ -248,6 +431,71 @@
 
     function doUndo() { const s = hist.pop(); if (!s) return false; b = s.b; turn = s.turn; cr = s.cr; ep = s.ep; return true; }
 
+    // Smart 2-ply Alpha-Beta PC Opponent with Piece-Square Tables
+    const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+    const PST_P = [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0];
+    const PST_N = [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50];
+    const PST_C = [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,10,12,12,10,0,-10, -10,5,10,15,15,10,5,-10, -10,5,10,15,15,10,5,-10, -10,0,10,12,12,10,0,-10, -10,0,0,0,0,0,0,-10, -20,-10,-10,-10,-10,-10,-10,-20];
+
+    function evalPos() {
+      let s = 0;
+      for (let i = 0; i < 64; i++) {
+        const p = b[i]; if (!p) continue;
+        const r = i >> 3, c = i & 7, sq = p[0] === 'w' ? i : (7 - r) * 8 + c;
+        let v = VAL[p[1]] || 0;
+        if (p[1] === 'p') v += PST_P[sq];
+        else if (p[1] === 'n') v += PST_N[sq];
+        else if (p[1] === 'b' || p[1] === 'q') v += PST_C[sq];
+        s += p[0] === 'w' ? v : -v;
+      }
+      return s;
+    }
+
+    function minimax(depth, alpha, beta, maxing) {
+      const ms = allMoves();
+      if (!ms.length) return inCheck(b, turn) ? (maxing ? -90000 - depth : 90000 + depth) : 0;
+      if (depth === 0) return evalPos();
+      ms.sort((a, z) => (z.cap || 0) - (a.cap || 0));
+      if (maxing) {
+        let best = -1e9;
+        for (const m of ms) {
+          doMove(m.f, m.t);
+          const v = minimax(depth - 1, alpha, beta, false);
+          doUndo();
+          if (v > best) best = v;
+          if (v > alpha) alpha = v;
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = 1e9;
+        for (const m of ms) {
+          doMove(m.f, m.t);
+          const v = minimax(depth - 1, alpha, beta, true);
+          doUndo();
+          if (v < best) best = v;
+          if (v < beta) beta = v;
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function pickBestMove() {
+      const ms = allMoves();
+      if (!ms.length) return null;
+      const maxing = (turn === 'w');
+      ms.sort((a, z) => (z.cap || 0) - (a.cap || 0) || (Math.random() - 0.5));
+      let bestMove = ms[0], bestVal = maxing ? -1e9 : 1e9;
+      for (const m of ms) {
+        doMove(m.f, m.t);
+        const v = minimax(1, -1e9, 1e9, !maxing) + (Math.random() * 6 - 3);
+        doUndo();
+        if (maxing ? v > bestVal : v < bestVal) { bestVal = v; bestMove = m; }
+      }
+      return bestMove;
+    }
+
     let ac = null;
     function chime(freq) {
       try {
@@ -255,83 +503,183 @@
         if (ac.state === 'suspended') ac.resume();
         const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
         o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.15);
+        g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.13);
       } catch (e) {}
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const roomId = params.get('room') || ('DAD' + Math.floor(10 + Math.random() * 89));
-    const isDad = params.get('role') === 'black';
-    const me = isDad ? 'b' : 'w';
-    const myColorWord = isDad ? 'BLACK' : 'WHITE';
-    const theirName = isDad ? "WHITE'S" : "DAD'S";
-    let sel = -1, legal = [], last = null, peer = isDad;
+    // Elements
+    const setupView = document.getElementById('setupView');
+    const optPc = document.getElementById('optPc'), optHuman = document.getElementById('optHuman');
+    const optW = document.getElementById('optW'), optB = document.getElementById('optB');
+    const nameSlot = document.getElementById('nameSlot'), nameInput = document.getElementById('nameInput');
+    const btnStart = document.getElementById('btnStart');
 
+    const gameView = document.getElementById('gameView');
     const boardEl = document.getElementById('board');
     const turnSign = document.getElementById('turnSign');
     const sideChip = document.getElementById('sideChip');
     const sideText = document.getElementById('sideText');
     const btnUndo = document.getElementById('btnUndo'), btnNew = document.getElementById('btnNew'), btnShare = document.getElementById('btnShare');
 
-    if (isDad) {
-      sideChip.className = 'chip b';
-      sideChip.textContent = '♚';
-      sideText.textContent = 'YOU ARE BLACK';
-      btnShare.classList.add('hide');
+    const params = new URLSearchParams(window.location.search);
+    const urlRoom = params.get('room');
+    const urlRole = params.get('role');
+    const urlHost = params.get('host');
+
+    let roomId = urlRoom || ('DAD' + Math.floor(10 + Math.random() * 89));
+    let chosenMode = 'pc';
+    let chosenColor = 'w';
+    let mode = 'pc';
+    let me = 'w';
+    let myName = '';
+    let oppName = 'PC';
+    let sel = -1, legal = [], last = null, justLanded = null, ws = null;
+    let confirmReset = false, resetTimer = null;
+
+    function saveLocal() {
+      try {
+        localStorage.setItem('dsc_save_' + roomId, JSON.stringify({ b, turn, cr, ep, hist, last, mode, me, myName, oppName }));
+      } catch (e) {}
     }
 
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem('dsc_save_' + roomId);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.b) && d.b.length === 64) {
+          b = d.b; turn = d.turn; cr = d.cr; ep = d.ep; hist = d.hist || []; last = d.last || null;
+          if (d.oppName) oppName = d.oppName;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    // Single-screen onboarding segmented controls
+    optPc.onclick = () => {
+      chosenMode = 'pc';
+      optPc.classList.add('on');
+      optHuman.classList.remove('on');
+      nameSlot.classList.remove('open');
+    };
+    optHuman.onclick = () => {
+      chosenMode = 'human';
+      optHuman.classList.add('on');
+      optPc.classList.remove('on');
+      nameSlot.classList.add('open');
+      setTimeout(() => nameInput.focus(), 80);
+    };
+    optW.onclick = () => {
+      chosenColor = 'w';
+      optW.classList.add('on');
+      optB.classList.remove('on-dark');
+    };
+    optB.onclick = () => {
+      chosenColor = 'b';
+      optB.classList.add('on-dark');
+      optW.classList.remove('on');
+    };
+    btnStart.onclick = () => startGame(chosenMode, chosenColor, nameInput.value);
+
+    // MQTT sync
     const enc = new TextEncoder(), dec = new TextDecoder();
     const sB = s => { const u = enc.encode(s); return [u.length >> 8, u.length & 255, ...u]; };
     const eL = n => { const o = []; do { let d = n & 127; n >>= 7; if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
-    const topic = 'dsc/v4/' + roomId;
-    let ws = null;
     function send(obj) {
       if (!ws || ws.readyState !== 1) return;
-      const body = [...sB(topic), ...enc.encode(JSON.stringify({ from: me, ...obj }))];
+      const body = [...sB('dsc/v4/' + roomId), ...enc.encode(JSON.stringify({ from: me, ...obj }))];
       ws.send(new Uint8Array([0x30, ...eL(body.length), ...body]));
     }
     function connect() {
+      if (mode !== 'human' || ws) return;
       try {
         ws = new WebSocket('wss://broker.emqx.io:8084/mqtt', 'mqtt');
         ws.binaryType = 'arraybuffer';
         const cid = 'c_' + me + '_' + Math.random().toString(36).slice(2, 9);
+        const topic = 'dsc/v4/' + roomId;
         ws.onopen = () => { const c = [0,4,77,81,84,84,4,2,0,60, ...sB(cid)]; ws.send(new Uint8Array([0x10, ...eL(c.length), ...c])); };
         ws.onmessage = e => {
           const u = new Uint8Array(e.data), tp = u[0] & 0xf0;
-          if (tp === 0x20) { const s = [0,1, ...sB(topic), 0]; ws.send(new Uint8Array([0x82, ...eL(s.length), ...s])); send({ t: 'hi' }); }
+          if (tp === 0x20) { const s = [0,1, ...sB(topic), 0]; ws.send(new Uint8Array([0x82, ...eL(s.length), ...s])); send({ t: 'hi', name: myName }); }
           else if (tp === 0x30) {
             let p = 1, m = 1, rem = 0, bt; do { bt = u[p++]; rem += (bt & 127) * m; m *= 128; } while (bt & 128);
             const tl = (u[p] << 8) | u[p + 1], d = JSON.parse(dec.decode(u.slice(p + 2 + tl, p + rem)));
             if (d.from === me) return;
-            peer = true;
-            if (d.t === 'm') { const r = doMove(d.f, d.to); if (r) { last = r; sel = -1; legal = []; chime(520); render(); } }
-            else if (d.t === 'u') { doUndo(); last = null; sel = -1; legal = []; render(); }
-            else if (d.t === 'r') { resetGame(); last = null; sel = -1; legal = []; render(); }
-            else if (d.t === 'hi' && !d.ack) send({ t: 'hi', ack: 1 });
+            if (d.name) oppName = d.name;
+            if (d.t === 'm') {
+              const r = doMove(d.f, d.to);
+              if (r) { last = r; justLanded = r; sel = -1; legal = []; chime(520); saveLocal(); render(); }
+            }
+            else if (d.t === 'u') { doUndo(); last = null; justLanded = null; sel = -1; legal = []; saveLocal(); render(); }
+            else if (d.t === 'r') { resetGame(); last = null; justLanded = null; sel = -1; legal = []; saveLocal(); render(); }
+            else if (d.t === 'hi') {
+              if (!d.ack) send({ t: 'hi', ack: 1, name: myName });
+              if (hist.length) send({ t: 'sync', b, turn, cr, ep, last, hist });
+              render();
+            }
+            else if (d.t === 'sync' && Array.isArray(d.hist) && d.hist.length > hist.length) {
+              b = d.b; turn = d.turn; cr = d.cr; ep = d.ep; last = d.last; hist = d.hist;
+              sel = -1; legal = []; saveLocal(); render();
+            }
           }
         };
-        ws.onclose = () => setTimeout(connect, 3000);
+        ws.onclose = () => { ws = null; if (mode === 'human') setTimeout(connect, 3000); };
       } catch (e) {}
     }
-    connect();
     setInterval(() => { if (ws && ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0])); }, 25000);
 
-    function botReply() {
-      if (peer || turn === me) return;
-      const ms = allMoves(); if (!ms.length) return;
-      const caps = ms.filter(m => m.cap);
-      const pick = (caps.length && Math.random() < 0.5) ? caps[Math.floor(Math.random() * caps.length)] : ms[Math.floor(Math.random() * ms.length)];
+    function startGame(chosenM, chosenC, enteredName) {
+      mode = chosenM;
+      me = chosenC;
+      myName = mode === 'human' ? (enteredName || '').trim() : '';
+      if (mode === 'pc') {
+        oppName = 'PC';
+        btnShare.classList.add('hide');
+      } else {
+        oppName = urlHost || (myName ? 'OPPONENT' : 'DAD');
+        if (urlRole) btnShare.classList.add('hide');
+        else btnShare.classList.remove('hide');
+        loadLocal();
+        try {
+          const s = new URL(window.location.href);
+          s.searchParams.set('room', roomId);
+          s.searchParams.set('role', me === 'w' ? 'white' : 'black');
+          if (myName) s.searchParams.set('host', myName);
+          history.replaceState({}, '', s.toString());
+        } catch (e) {}
+        connect();
+      }
+
+      const colorWord = me === 'w' ? 'WHITE' : 'BLACK';
+      sideChip.className = 'chip ' + me;
+      sideChip.textContent = me === 'w' ? '♔' : '♚';
+      sideText.textContent = myName ? (myName.toUpperCase() + ' • ' + colorWord) : ('YOU ARE ' + colorWord);
+
+      setupView.classList.add('hide');
+      gameView.classList.remove('hide');
+      render();
+
+      if (mode === 'pc' && me === 'b' && !hist.length) {
+        setTimeout(pcMove, 380);
+      }
+    }
+
+    function pcMove() {
+      if (mode !== 'pc' || turn === me) return;
+      const pick = pickBestMove();
+      if (!pick) return;
       const r = doMove(pick.f, pick.t);
-      if (r) { last = r; chime(520); render(); }
+      if (r) { last = r; justLanded = r; chime(520); render(); }
     }
 
     function render() {
       boardEl.innerHTML = '';
-      const chk = inCheck(b, turn), all = allMoves(), over = !all.length;
+      const chk = inCheck(b, turn), all = allMoves(), over = !all.length, flipped = (me === 'b');
       for (let vr = 0; vr < 8; vr++) {
         for (let vc = 0; vc < 8; vc++) {
-          const r = isDad ? 7 - vr : vr, c = isDad ? 7 - vc : vc, idx = r * 8 + c, pc = b[idx];
+          const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc, idx = r * 8 + c, pc = b[idx];
           const el = document.createElement('div');
           el.className = 'sq ' + ((r + c) % 2 === 0 ? 'l' : 'd');
           if (last && (idx === last.f || idx === last.t)) el.classList.add('last');
@@ -344,30 +692,48 @@
           }
           if (pc) {
             const p = document.createElement('div');
-            p.className = 'pc'; p.innerHTML = P[pc];
+            p.className = 'pc';
+            p.innerHTML = P[pc];
+            if (justLanded && idx === justLanded.t) {
+              const fr = flipped ? 7 - (justLanded.f >> 3) : (justLanded.f >> 3);
+              const fc = flipped ? 7 - (justLanded.f & 7) : (justLanded.f & 7);
+              const dx = (fc - vc) * 100;
+              const dy = (fr - vr) * 100;
+              p.style.transform = 'translate(' + dx + '%, ' + dy + '%) scale(1.1)';
+              p.style.zIndex = '20';
+              requestAnimationFrame(() => {
+                p.getBoundingClientRect();
+                p.classList.add('gliding');
+                p.style.transform = 'translate(0, 0) scale(1)';
+              });
+            }
             el.appendChild(p);
           }
           el.addEventListener('pointerdown', e => { e.preventDefault(); tap(idx); });
           boardEl.appendChild(el);
         }
       }
+      justLanded = null;
 
-      btnNew.classList.toggle('hide', !over);
+      const myColorWord = me === 'w' ? 'WHITE' : 'BLACK';
+      const myLabel = myName ? myName.toUpperCase() : 'YOUR';
+      const theirLabel = oppName.toUpperCase();
+
       if (over) {
         if (chk) {
           const iWon = turn !== me;
           turnSign.className = 'turn-sign ' + (iWon ? 'go' : 'chk');
-          turnSign.textContent = iWon ? 'YOU WIN!' : (isDad ? 'WHITE WINS' : 'DAD WINS!');
+          turnSign.textContent = iWon ? (myName ? myName.toUpperCase() + ' WINS!' : 'YOU WIN!') : (theirLabel + ' WINS!');
         } else {
           turnSign.className = 'turn-sign';
           turnSign.textContent = 'DRAW GAME';
         }
       } else if (turn === me) {
         turnSign.className = 'turn-sign ' + (chk ? 'chk' : 'go');
-        turnSign.textContent = chk ? 'CHECK! MOVE KING' : ('YOUR TURN • ' + myColorWord);
+        turnSign.textContent = chk ? 'CHECK! MOVE KING' : (myName ? (myLabel + "'S TURN • " + myColorWord) : ('YOUR TURN • ' + myColorWord));
       } else {
         turnSign.className = 'turn-sign';
-        turnSign.textContent = 'WAIT • ' + theirName + ' TURN';
+        turnSign.textContent = 'WAIT • ' + theirLabel + "'S TURN";
       }
     }
 
@@ -376,7 +742,11 @@
       if (sel >= 0) {
         if (legal.some(m => m.t === idx)) {
           const r = doMove(sel, idx); sel = -1; legal = [];
-          if (r) { last = r; chime(240); render(); send({ t: 'm', f: r.f, to: r.t }); if (!peer) setTimeout(botReply, 420); }
+          if (r) {
+            last = r; justLanded = r; chime(240); saveLocal(); render();
+            if (mode === 'human') send({ t: 'm', f: r.f, to: r.t });
+            else setTimeout(pcMove, 280);
+          }
           return;
         }
         if (b[idx] && b[idx][0] === me) { sel = sel === idx ? -1 : idx; legal = sel >= 0 ? movesFor(idx) : []; render(); return; }
@@ -387,20 +757,50 @@
 
     btnUndo.onclick = () => {
       if (!hist.length) return;
-      doUndo(); if (!peer && turn !== me && hist.length) doUndo();
-      last = null; sel = -1; legal = []; render();
-      if (peer) send({ t: 'u' });
+      doUndo();
+      if (mode === 'pc' && turn !== me && hist.length) doUndo();
+      last = null; justLanded = null; sel = -1; legal = []; saveLocal(); render();
+      if (mode === 'human') send({ t: 'u' });
     };
-    btnNew.onclick = () => { resetGame(); last = null; sel = -1; legal = []; render(); send({ t: 'r' }); };
+
+    // Safe 2-tap mid-game reset so Dad doesn't wipe the board by accident
+    btnNew.onclick = () => {
+      if (!confirmReset && hist.length > 0 && allMoves().length > 0) {
+        confirmReset = true;
+        btnNew.textContent = 'Sure?';
+        btnNew.classList.add('warn');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          confirmReset = false;
+          btnNew.textContent = 'New';
+          btnNew.classList.remove('warn');
+        }, 2500);
+        return;
+      }
+      confirmReset = false;
+      clearTimeout(resetTimer);
+      btnNew.textContent = 'New';
+      btnNew.classList.remove('warn');
+      resetGame(); last = null; justLanded = null; sel = -1; legal = []; saveLocal(); render();
+      if (mode === 'human') send({ t: 'r' });
+      else if (me === 'b') setTimeout(pcMove, 380);
+    };
+
     btnShare.onclick = async () => {
-      const u = new URL(window.location.href); u.searchParams.set('room', roomId); u.searchParams.set('role', 'black');
-      const link = u.toString(); try { const s = new URL(window.location.href); s.searchParams.set('room', roomId); s.searchParams.set('role', 'white'); history.replaceState({}, '', s.toString()); } catch (e) {}
+      const u = new URL(window.location.href);
+      u.searchParams.set('room', roomId);
+      u.searchParams.set('role', me === 'w' ? 'black' : 'white');
+      if (myName) u.searchParams.set('host', myName);
+      const link = u.toString();
       if (navigator.share) { try { await navigator.share({ title: 'Chess', url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(link).then(() => { btnShare.textContent = 'Copied'; setTimeout(() => btnShare.textContent = 'Share', 1500); });
       }
     };
-    render();
+
+    if (urlRoom) {
+      startGame('human', urlRole === 'black' ? 'b' : 'w', '');
+    }
   })();
   </script>
 </body>
